@@ -23,9 +23,9 @@ const getSafePath = () => {
  * Smart Go Back Button Component
  * Goes to previous page in history, with fallback to home
  */
-export const SmartGoBackButton = ({ 
-  variant = 'light', 
-  size = 'md', 
+export const SmartGoBackButton = ({
+  variant = 'light',
+  size = 'md',
   fullWidth = false,
   compact = false,
   customText = '',
@@ -140,9 +140,9 @@ export const SmartGoBackButton = ({
  * Smart Go Home Button Component
  * Goes to appropriate home based on user authentication state
  */
-export const SmartGoHomeButton = ({ 
-  variant = 'filled', 
-  size = 'md', 
+export const SmartGoHomeButton = ({
+  variant = 'filled',
+  size = 'md',
   fullWidth = false,
   compact = false,
   customText = '',
@@ -250,9 +250,9 @@ export const SmartGoHomeButton = ({
  * Smart Navigation Bar Component
  * Combines both buttons with responsive layout
  */
-export const SmartNavigationBar = ({ 
-  showBack = true, 
-  showHome = true, 
+export const SmartNavigationBar = ({
+  showBack = true,
+  showHome = true,
   spacing = 'sm',
   position = 'apart',
   customBackText = '',
@@ -285,8 +285,8 @@ export const SmartNavigationBar = ({
 
   return (
     <nav aria-label="Hoofdnavigatie" style={{ width: '100%' }}>
-      <Group 
-        position={position} 
+      <Group
+        position={position}
         spacing={spacing}
         sx={(theme) => ({
           width: '100%',
@@ -350,9 +350,9 @@ export const SmartNavigationBar = ({
  * Page Wrapper with Navigation Tracking
  * Automatically tracks page visits and provides navigation
  */
-export const TrackedPageWrapper = ({ 
-  children, 
-  pageName, 
+export const TrackedPageWrapper = ({
+  children,
+  pageName,
   showNavigation = true,
   navigationProps = {},
   navigationOverrides = {},
@@ -383,11 +383,11 @@ export const TrackedPageWrapper = ({
   }, [pageName, pageUrl, trackPageVisit, trackingData]);
 
   return (
-    <div style={{ 
+    <div style={{
       minHeight: '100vh',
       padding: '1rem',
       background: 'linear-gradient(135deg, rgba(0,130,110,0.05) 0%, rgba(0,130,110,0.1) 100%)',
-      ...sx 
+      ...sx
     }}>
       {showNavigation && (
         <SmartNavigationBar

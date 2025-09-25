@@ -52,19 +52,19 @@ test.describe('Auth gating & navigation', () => {
     // Wait for dashboard content
     await expect(page.getByText('🎉 Welkom bij je persoonlijke dashboard!')).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('Welkom, TestUser!')).toBeVisible();
-    
+
     // Navigate programmatically to email login
     await page.evaluate(() => {
       window.dispatchEvent(new CustomEvent('testNavigateEmailLogin'));
     });
-    
+
     // Wait for email login view content
     await expect(page.locator('#email-login-heading')).toBeVisible({ timeout: 5000 });
     await expect(page.getByPlaceholder('jouwnaam@euramax.eu')).toBeVisible();
     await expect(page.getByPlaceholder('Wachtwoord')).toBeVisible();
     // Dashboard content should be gone
     await expect(page.getByText('Welkom, TestUser!')).not.toBeVisible();
-    
+
     // Go back to previous view
     await page.goBack();
     // Wait for dashboard content to reappear

@@ -87,7 +87,7 @@ class NavigationTracker {
         teamId: this.userState.teamId ? this.userState.teamId.substring(0, 20) : null,
         sessionId: this.userState.sessionId
       };
-      
+
       Cookies.set(USER_STATE_COOKIE, JSON.stringify(essentialState), {
         expires: 1, // 1 day only - shorter expiry for security
         sameSite: 'strict',
@@ -165,7 +165,7 @@ class NavigationTracker {
       ...userInfo,
       lastUpdated: new Date().toISOString()
     };
-    
+
     this.saveUserState();
     console.log('User state updated:', this.userState);
   }
@@ -176,7 +176,7 @@ class NavigationTracker {
   getPreviousPage() {
     // Filter out navigation actions to get actual page visits
     const pageVisits = this.history.filter(item => !item.type || item.type !== 'navigation_action');
-    
+
     if (pageVisits.length < 2) {
       return this.getHomePage();
     }
@@ -243,10 +243,10 @@ class NavigationTracker {
    */
   getSessionDuration() {
     if (this.history.length === 0) return 0;
-    
+
     const firstVisit = new Date(this.history[0].timestamp);
     const lastVisit = new Date(this.history[this.history.length - 1].timestamp);
-    
+
     return lastVisit - firstVisit;
   }
 
@@ -313,31 +313,31 @@ const navigationTracker = new NavigationTracker();
 // Hook for React components
 export const useNavigationTracker = () => {
   return {
-    trackPageVisit: (pageName, pageUrl, additionalData) => 
+    trackPageVisit: (pageName, pageUrl, additionalData) =>
       navigationTracker.trackPageVisit(pageName, pageUrl, additionalData),
-    
+
     trackNavigationAction: (action, fromPage, toPage, method) =>
       navigationTracker.trackNavigationAction(action, fromPage, toPage, method),
-    
-    updateUserState: (userInfo) => 
+
+    updateUserState: (userInfo) =>
       navigationTracker.updateUserState(userInfo),
-    
-    getPreviousPage: () => 
+
+    getPreviousPage: () =>
       navigationTracker.getPreviousPage(),
-    
-    getHomePage: () => 
+
+    getHomePage: () =>
       navigationTracker.getHomePage(),
-    
-    getAnalytics: () => 
+
+    getAnalytics: () =>
       navigationTracker.getAnalytics(),
-    
-    clearHistory: () => 
+
+    clearHistory: () =>
       navigationTracker.clearHistory(),
-    
-    clearUserState: () => 
+
+    clearUserState: () =>
       navigationTracker.clearUserState(),
-    
-    exportData: () => 
+
+    exportData: () =>
       navigationTracker.exportData()
   };
 };
