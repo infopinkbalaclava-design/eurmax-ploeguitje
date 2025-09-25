@@ -1,0 +1,83 @@
+/**
+ * Create Initial Admin User Script
+ * 
+ * This script creates an initial admin user in the Firebase Auth system
+ * and sets up their document in Firestore with admin privileges.
+ */
+import * as dotenv from 'dotenv';
+import admin from '../admin';
+import { UserDoc } from '../src/types/firestore';
+
+// Load environment variables from .env.local
+dotenv.config({ path: '.env.local' });
+
+const seedAdmin = async () => {
+  // Admin user details from environment variables
+  const email = process.env.VITE_ADMIN_EMAIL;
+  const password = process.env.VITE_ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    console.error('Missing VITE_ADMIN_EMAIL or VITE_ADMIN_PASSWORD in .env.local');
+    return;
+  }
+
+  try {
+    console.log(`Creating admin user: ${email}`);
+    
+    // Check if the user already exists
+    let uid: string;
+    
+    try {
+      const userRecord = await admin.auth().getUserByEmail(email);
+      console.log(`User ${email} already exists with ID: ${userRecord.uid}`);
+      
+      // Update the user's custom claims to ensure they have admin privileges
+      await admin.auth().setCustomUserClaims(userRecord.uid, { admin: true });
+      console.log(`Updated admin privileges for user ${userRecord.uid}`);
+      
+      uid = userRecord.uid;
+    } catch (error: any) {
+      // If the user doesn't exist, create a new one
+      if (error.code === 'auth/user-not-found') {
+        const userRecord = await admin.auth().createUser({
+          email: email,
+          password: password,
+          displayName: 'Head Admin',
+          emailVerified: true,
+        });
+        
+        console.log(`Created new user with ID: ${userRecord.uid}`);
+        
+        // Set custom claims for admin privileges
+        await admin.auth().setCustomUserClaims(userRecord.uid, { admin: true });
+        console.log(`Set admin privileges for user ${userRecord.uid}`);
+        
+        uid = userRecord.uid;
+      } else {
+        throw error; // Rethrow any other errors
+      }
+    }
+
+    // Create the admin user document in Firestore
+    const userDoc: UserDoc = {
+      uid,
+      email,
+      displayName: 'Head Admin',
+      headAdmin: true,
+    };
+
+    await admin.firestore().collection('users').doc(uid).set(userDoc);
+    console.log(`Successfully created head admin: ${email}`);
+  } catch (error: any) {
+    console.error('Error seeding admin user:', error);
+  }
+};
+    if (firebaseError.code === 'auth/email-already-in-use') {
+      console.log(`Admin user ${email} already exists.`);
+    } else {
+      console.error('Error seeding admin user:', firebaseError);
+    }
+  }
+};
+
+seedAdmin();

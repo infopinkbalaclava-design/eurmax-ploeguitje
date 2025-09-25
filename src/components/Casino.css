@@ -1,0 +1,318 @@
+/* Casino Component Styles */
+
+.casino-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f4c3a 0%, #1a5f4a 50%, #2d7d5a 100%);
+  padding: 1rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 2px solid #00826e;
+  background: #fff;
+  color: #00826e;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  font-size: 14px;
+  min-height: 36px;
+}
+
+.btn:hover {
+  background: #00826e;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 130, 110, 0.3);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: #00826e;
+  color: #fff;
+  border-color: #00826e;
+}
+
+.btn-primary:hover {
+  background: #006b5a;
+  border-color: #006b5a;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.2s ease;
+  background: #fff;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #00826e;
+  box-shadow: 0 0 0 3px rgba(0, 130, 110, 0.1);
+}
+
+/* Casino specific styles */
+.casino-table {
+  background: radial-gradient(circle at 50% -20%, #1b8d79 0%, #0b5d49 60%, #084d3d 100%);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.dealer-cards, .player-cards {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-component {
+  width: 48px;
+  height: 68px;
+  border-radius: 8px;
+  border: 1px solid #cfd8dc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.card-component.hidden {
+  background: #90a4ae;
+  color: #fff;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.controls .btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.chip {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #f5f5f5;
+  color: #0b5d49;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.chip:active {
+  transform: translateY(0);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.timer-bar {
+  width: 120px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  background: #ffd166;
+  transition: width 0.3s ease;
+}
+
+.timer-fill.danger {
+  background: #ff6b6b;
+}
+
+.result-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.result-modal .card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.split-hands {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.split-hand {
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.08);
+  min-width: 180px;
+  color: #fff;
+}
+
+.split-hand.active {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.bet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.status-message {
+  margin-top: 8px;
+  color: #333;
+}
+
+.dealer-quip {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  background: #0b5d49;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 48px;
+  font-weight: 900;
+}
+
+.insurance-panel, .betting-panel {
+  padding: 12px;
+  background: #0b5d49;
+  border-radius: 12px;
+  color: #fff;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.betting-timer {
+  width: 220px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.betting-timer-fill {
+  height: 100%;
+  background: #ffd166;
+  transition: width 0.3s ease;
+}
+
+.betting-timer-fill.danger {
+  background: #ff6b6b;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .casino-container {
+    padding: 0.5rem;
+  }
+
+  .card {
+    margin: 1rem auto;
+    padding: 12px;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+  }
+
+  .chips {
+    justify-content: center;
+  }
+
+  .chip {
+    width: 48px;
+    height: 48px;
+    font-size: 14px;
+  }
+
+  .split-hands {
+    flex-direction: column;
+  }
+
+  .split-hand {
+    min-width: auto;
+  }
+}

@@ -1,0 +1,48 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+!.env.local.example
+!.env.example
+
+# Firebase Admin Service Account Keys
+config/
+*.json
+!package*.json
+!tsconfig*.json
+serviceAccountKey.json
+firebase-adminsdk-*.json
+
+# Backups and logs
+backups/
+logs/
+*.log
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+
+# Ignore kluster.ai Verify Code rules
+.github/instructions/kluster-code-verify.instructions.md

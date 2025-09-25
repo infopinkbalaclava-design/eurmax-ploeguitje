@@ -1,0 +1,523 @@
+import React, { useState, useMemo } from 'react';
+import { ACTIVITIES, validateActivityInput } from '../activities';
+import { getAllSubmissions } from '../storage';
+import DatePickerNL from './DatePickerNL';
+import DatePicker from 'react-datepicker';
+import "react-datepicker/dist/react-datepicker.css";
+import { 
+  Box, 
+  Paper, 
+  Typography, 
+  TextField, 
+  Button, 
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Autocomplete,
+  List,
+  ListItem,
+  ListItemText,
+  Alert,
+  Grid
+} from '@mui/material';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import CloseIcon from '@mui/icons-material/Close';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import LogoutIcon from '@mui/icons-material/Logout';
+
+export default function SubmitModal({ user, onSubmit, onClose, initial }) {
+  const [allSubmissions] = useState(getAllSubmissions());
+  const activitySuggestions = {
+    eat: [
+      'pizza hut', 'domino\'s pizza', 'steakhouse', 'sushi bar', 'burger king',
+      'restaurant italia', 'grieks restaurant', 'chinees restaurant', 'mcdonalds',
+      'kfc', 'subway', 'tapas restaurant', 'turks restaurant', 'thais restaurant',
+      'indiaas restaurant', 'bistro', 'pannenkoekenhuis', 'wok restaurant'
+    ],
+    drink: [
+      'irish pub', 'cafe central', 'bar bodega', 'sports bar', 'cocktail bar',
+      'grand cafe', 'biercafe', 'wijnbar', 'koffiehuis', 'thee salon',
+      'loungebar', 'cafe restaurant', 'strandpaviljoen', 'bruine kroeg'
+    ],
+    fun: [
+      'paintball arena', 'kartbaan', 'bowling center', 'escape room', 'lasergame',
+      'klimpark', 'zwembad', 'bioscoop', 'arcade', 'minigolf',
+      'bowlingbaan', 'gamecenter', 'indoor skydiving', 'sportcentrum',
+      'pretpark', 'dierentuin', 'boerengolf', 'poolcenter', 'lasertag'
+    ]
+  };
+
+  function handleSearch(type, query) {
+    if (!query) return [];
+    return activitySuggestions[type]
+      .filter(activity => activity.toLowerCase().includes(query.toLowerCase()))
+      .slice(0, 5);
+  }
+
+  const [showCalendar, setShowCalendar] = useState(false);
+  const formatDate = d => d ? d.toLocaleDateString('nl-NL', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+  const [date, setDate] = useState(initial?.date ? new Date(initial.date) : null);
+  const [inputs, setInputs] = useState({
+    eat: initial?.eat || '',
+    drink: initial?.drink || '',
+    fun: initial?.fun || ''
+  });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = () => {
+    setErrors({});
+    setIsSubmitting(true);
+
+    try {
+      // Validate date
+      if (!date) {
+        setErrors(prev => ({ ...prev, date: 'Kies een datum' }));
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Validate activities
+      const validationResult = validateActivityInput({ 
+        ...inputs,
+        date,
+        eat: inputs.eat || '',
+        drink: inputs.drink || '',
+        fun: inputs.fun || ''
+      });
+
+      if (validationResult.error) {
+        if (validationResult.error.includes('Eten')) {
+          setErrors(prev => ({ ...prev, eat: validationResult.error }));
+        } else if (validationResult.error.includes('Drinken')) {
+          setErrors(prev => ({ ...prev, drink: validationResult.error }));
+        } else if (validationResult.error.includes('Activiteit')) {
+          setErrors(prev => ({ ...prev, fun: validationResult.error }));
+        } else {
+          setErrors(prev => ({ ...prev, general: validationResult.error }));
+        }
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Submit if validation passes
+      onSubmit({ ...inputs, date });
+      setErrors({});
+    } catch (e) {
+      const errorMessage = e instanceof Error ? e.message : 'Er is iets misgegaan bij het opslaan. Probeer het opnieuw.';
+      setErrors({ general: errorMessage });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Allowed dates logic: Friday, Saturday, Sunday for 6-14 and 14-22; Saturday/Sunday for 22-6; repeat every 4 weeks
+  const allowedDates = useMemo(() => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const nowWeek = getWeek(today);
+    const shiftPattern = ['6-14', '22-6', '14-22', '6-14'];
+    const allowed = [];
+    for (let w = 0; w < 20; w++) { // Next 20 weeks
+      const weekNum = nowWeek + w;
+      const shiftType = shiftPattern[w % shiftPattern.length];
+      if (shiftType === '6-14' || shiftType === '14-22') {
+        // Friday, Saturday, Sunday allowed
+        for (let d = 5; d <= 7; d++) {
+          const date = getDateOfISOWeekDay(year, weekNum, d);
+          if (date >= today) allowed.push(date.toDateString());
+        }
+      } else if (shiftType === '22-6') {
+        // Only Saturday, Sunday allowed
+        for (let d = 6; d <= 7; d++) {
+          const date = getDateOfISOWeekDay(year, weekNum, d);
+          if (date >= today) allowed.push(date.toDateString());
+        }
+      }
+    }
+    return allowed;
+  }, []);
+
+  function getWeek(date) {
+    date = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = date.getUTCDay() || 7;
+    date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(date.getUTCFullYear(),0,1));
+    return Math.ceil((((date - yearStart) / 86400000) + 1)/7);
+  }
+  function getDateOfISOWeekDay(year, week, day) {
+    const simple = new Date(year, 0, 1 + (week - 1) * 7);
+    const dow = simple.getDay();
+    let ISOweekStart = simple;
+    if (dow <= 4)
+      ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+    else
+      ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+    ISOweekStart.setDate(ISOweekStart.getDate() + (day - 1));
+    return ISOweekStart;
+  }
+
+  const isAllowedDate = date => allowedDates.includes(date.toDateString());
+
+  return (
+    <Paper 
+      elevation={3} 
+      sx={{
+        bgcolor: 'background.paper',
+        borderRadius: 4,
+        p: { xs: 2, sm: 4 },
+        width: '100%',
+        maxWidth: '100%',
+        position: 'relative',
+        maxHeight: '90vh',
+        overflowY: 'auto'
+      }}
+    >
+      {/* Back button and close button */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
+        <IconButton onClick={onClose} sx={{ color: '#00826e' }}>
+          <ArrowBackIcon />
+        </IconButton>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <IconButton 
+            onClick={() => {
+              // Clear the user cookie
+              document.cookie = 'euramax_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+              onClose();
+            }} 
+            sx={{ 
+              color: '#d32f2f',
+              '&:hover': {
+                backgroundColor: 'rgba(211, 47, 47, 0.04)'
+              }
+            }}
+            title="Uitloggen"
+          >
+            <LogoutIcon />
+          </IconButton>
+          <IconButton onClick={onClose} sx={{ color: '#00826e' }}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
+      </Box>
+
+      {/* Title and user */}
+      <Typography 
+        variant="h4" 
+        sx={{ 
+          color: '#00826e', 
+          mb: 1, 
+          textAlign: 'center', 
+          fontWeight: 700,
+          fontSize: { xs: '1.5rem', sm: '2rem' }
+        }}
+      >
+        voorkeuren invullen
+      </Typography>
+      <Typography 
+        variant="h6" 
+        sx={{ 
+          textAlign: 'center', 
+          mb: 4, 
+          color: '#00826e',
+          fontSize: { xs: '1rem', sm: '1.25rem' }
+        }}
+      >
+        voor: {user.name}
+      </Typography>
+
+      {/* Date Selection */}
+      <Box sx={{ mb: 4 }}>
+        <Button
+          variant="outlined"
+          color={errors.date ? 'error' : 'primary'}
+          fullWidth
+          startIcon={<CalendarMonthIcon />}
+          onClick={() => setShowCalendar(true)}
+          sx={{ 
+            p: { xs: 1, sm: 1.5 },
+            textTransform: 'none',
+            fontSize: { xs: '0.9rem', sm: '1rem' },
+            borderColor: '#00826e',
+            color: '#00826e',
+            '&:hover': {
+              borderColor: '#006f5c',
+              bgcolor: 'rgba(0,130,110,0.08)'
+            }
+          }}
+        >
+          {date ? formatDate(date) : 'kies datum'}
+        </Button>
+        {errors.date && (
+          <Typography 
+            variant="caption" 
+            color="error" 
+            sx={{ 
+              display: 'block', 
+              mt: 1, 
+              textAlign: 'left',
+              textTransform: 'none'
+            }}
+          >
+            {errors.date}
+          </Typography>
+        )}
+      </Box>
+
+      {/* Section headers */}
+      <Box sx={{ width: '100%', mb: 3 }}>
+        <Box sx={{ 
+          display: 'flex', 
+          gap: { xs: 1, sm: 2 },
+          mb: 2,
+          flexDirection: { xs: 'column', sm: 'row' }
+        }}>
+          {ACTIVITIES.map((act, index) => (
+            <Box 
+              key={act.key}
+              sx={{
+                flex: 1,
+                p: 1.5,
+                textAlign: 'center',
+                bgcolor: 'rgba(0,130,110,0.08)',
+                borderRadius: 2,
+                color: '#00826e',
+                position: 'relative'
+              }}
+            >
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                {index + 1}. {act.label}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      </Box>
+
+      {/* Activity inputs */}
+      <Box sx={{ width: '100%' }}>
+        {ACTIVITIES.map((act, index) => (
+          <Box 
+            key={act.key} 
+            sx={{ 
+              mb: 3,
+              position: 'relative',
+              '&::after': index !== ACTIVITIES.length - 1 ? {
+                content: '""',
+                position: 'absolute',
+                bottom: '-16px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: '80%',
+                height: '1px',
+                bgcolor: 'rgba(0,130,110,0.1)'
+              } : {}
+            }}
+          >
+            <Autocomplete
+              freeSolo
+              options={activitySuggestions[act.key] || []}
+              value={inputs[act.key]}
+              onChange={(event, newValue) => {
+                setInputs(prev => ({ ...prev, [act.key]: newValue || '' }));
+              }}
+              onInputChange={(event, newInputValue) => {
+                if (event) {
+                  setInputs(prev => ({ ...prev, [act.key]: newInputValue }));
+                  handleSearch(act.key, newInputValue);
+                }
+              }}
+              filterOptions={(options, { inputValue }) => {
+                const inputLower = inputValue.toLowerCase();
+                return options.filter(option => 
+                  option.toLowerCase().includes(inputLower)
+                );
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={act.label.toLowerCase()}
+                  placeholder={act.placeholder.toLowerCase()}
+                  error={!!errors[act.key]}
+                  helperText={errors[act.key]}
+                  variant="outlined"
+                  fullWidth
+                  sx={{
+                    '& .MuiOutlinedInput-root': {
+                      '& fieldset': {
+                        borderColor: '#00826e',
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#00826e',
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#00826e',
+                      },
+                    },
+                    '& .MuiInputLabel-root': {
+                      color: '#00826e',
+                      textTransform: 'none',
+                      '&.Mui-focused': {
+                        color: '#00826e',
+                      },
+                    },
+                    '& input': {
+                      textTransform: 'none',
+                      fontSize: { xs: '0.95rem', sm: '1rem' },
+                    },
+                  }}
+                  InputProps={{
+                    ...params.InputProps,
+                    style: { textTransform: 'none' }
+                  }}
+                />
+              )}
+              sx={{
+                '& .MuiAutocomplete-listbox': {
+                  '& .MuiAutocomplete-option': {
+                    textTransform: 'none',
+                  },
+                },
+              }}
+              PaperComponent={({ children, ...props }) => (
+                <Paper 
+                  {...props} 
+                  sx={{ 
+                    maxHeight: 200,
+                    '& .MuiAutocomplete-option': {
+                      textTransform: 'none',
+                      color: '#00826e',
+                      '&:hover, &.Mui-focused': {
+                        bgcolor: 'rgba(0,130,110,0.08)'
+                      }
+                    }
+                  }}
+                >
+                  {children}
+                </Paper>
+              )}
+            />
+          </Box>
+        ))}
+      </Box>
+
+      {/* Error display */}
+      {errors.general && (
+        <Box sx={{ mb: 3 }}>
+          <Alert severity="error" sx={{ 
+            '& .MuiAlert-message': { 
+              textTransform: 'none',
+              color: '#d32f2f'
+            }
+          }}>
+            {errors.general}
+          </Alert>
+        </Box>
+      )}
+
+      {/* Submit and Cancel buttons */}
+      <Box sx={{ 
+        display: 'flex', 
+        gap: { xs: 1, sm: 2 }, 
+        mt: 4,
+        flexDirection: { xs: 'column', sm: 'row' }
+      }}>
+        <Button
+          variant="contained"
+          fullWidth
+          disabled={isSubmitting}
+          sx={{ 
+            bgcolor: '#00826e',
+            '&:hover': {
+              bgcolor: '#006f5c'
+            },
+            py: { xs: 1.5, sm: 2 },
+            textTransform: 'none',
+            fontSize: { xs: '0.9rem', sm: '1rem' }
+          }}
+          onClick={handleSubmit}
+        >
+          {isSubmitting ? 'bezig met opslaan...' : 'opslaan'}
+        </Button>
+        <Button
+          variant="outlined"
+          fullWidth
+          onClick={onClose}
+          sx={{ 
+            color: '#00826e',
+            borderColor: '#00826e',
+            '&:hover': {
+              borderColor: '#006f5c',
+              bgcolor: 'rgba(0,130,110,0.08)'
+            },
+            py: { xs: 1.5, sm: 2 },
+            textTransform: 'none',
+            fontSize: { xs: '0.9rem', sm: '1rem' }
+          }}
+        >
+          annuleren
+        </Button>
+      </Box>
+
+      {/* Date Picker Dialog */}
+      <Dialog 
+        open={showCalendar} 
+        onClose={() => setShowCalendar(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            p: { xs: 2, sm: 3 },
+            width: '100%'
+          }
+        }}
+      >
+        <DialogTitle sx={{ 
+          color: '#00826e', 
+          textAlign: 'center', 
+          pb: 0,
+          fontSize: { xs: '1.1rem', sm: '1.3rem' },
+          textTransform: 'none'
+        }}>
+          kies een datum
+        </DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+            <DatePicker
+              selected={date}
+              onChange={(newDate) => {
+                setDate(newDate);
+                setShowCalendar(false);
+              }}
+              inline
+              dateFormat="dd/MM/yyyy"
+              minDate={new Date()}
+              filterDate={isAllowedDate}
+              showWeekNumbers
+              locale="nl"
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button 
+            onClick={() => setShowCalendar(false)}
+            sx={{ 
+              color: '#00826e',
+              '&:hover': {
+                bgcolor: 'rgba(0,130,110,0.08)'
+              },
+              textTransform: 'none',
+              fontSize: { xs: '0.9rem', sm: '1rem' }
+            }}
+          >
+            annuleer
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Paper>
+  );
+}

@@ -1,0 +1,116 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - button "Euramax Logo" [ref=e5] [cursor=pointer]
+    - generic [ref=e6]:
+      - navigation "Hoofdnavigatie" [ref=e7]:
+        - button "Dashboard" [ref=e9] [cursor=pointer]:
+          - generic [ref=e11] [cursor=pointer]: Dashboard
+      - generic [ref=e13]:
+        - generic [ref=e14]:
+          - generic [ref=e15]:
+            - generic [ref=e16]:
+              - img [ref=e19]
+              - generic [ref=e22]:
+                - heading "Welkom, TestUser!" [level=1] [ref=e23]
+                - generic [ref=e24]:
+                  - generic [ref=e26]: A
+                  - paragraph [ref=e27]: "Laatste login: vandaag"
+            - button [ref=e28] [cursor=pointer]:
+              - img [ref=e30] [cursor=pointer]
+          - alert [ref=e34]:
+            - paragraph [ref=e38]: 🎉 Welkom bij je persoonlijke dashboard! Hier kun je al je team activiteiten beheren en je voortgang bijhouden.
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - img [ref=e43]
+            - generic [ref=e45]:
+              - heading "4" [level=2] [ref=e46]
+              - paragraph [ref=e47]: Activiteiten
+              - paragraph [ref=e48]: Dit jaar
+              - progressbar [ref=e50]
+          - generic [ref=e51]:
+            - img [ref=e54]
+            - generic [ref=e58]:
+              - heading "2" [level=2] [ref=e59]
+              - paragraph [ref=e60]: Voltooid
+              - paragraph [ref=e61]: Events afgerond
+              - progressbar [ref=e63]
+          - generic [ref=e64]:
+            - img [ref=e67]
+            - generic [ref=e71]:
+              - heading "#2" [level=2] [ref=e72]
+              - paragraph [ref=e73]: Team Rank
+              - paragraph [ref=e74]: Van alle teams
+          - generic [ref=e75]:
+            - img [ref=e78]
+            - generic [ref=e80]:
+              - heading "50%" [level=2] [ref=e81]
+              - paragraph [ref=e82]: Engagement
+              - paragraph [ref=e83]: Team betrokkenheid
+              - progressbar [ref=e85]
+        - generic [ref=e86]:
+          - heading "Snelle Acties" [level=3] [ref=e88]:
+            - img [ref=e89]
+            - text: Snelle Acties
+          - generic [ref=e91]:
+            - generic [ref=e93]:
+              - generic [ref=e94]:
+                - generic [ref=e95]:
+                  - img [ref=e97]
+                  - generic [ref=e100]: Nieuw
+                - generic [ref=e101]:
+                  - paragraph [ref=e102]: Nieuwe Activiteit
+                  - paragraph [ref=e103]: Start een nieuwe team activiteit of uitje
+              - button [ref=e104] [cursor=pointer]:
+                - img [ref=e106] [cursor=pointer]
+            - generic [ref=e109]:
+              - generic [ref=e110]:
+                - img [ref=e113]
+                - generic [ref=e118]:
+                  - paragraph [ref=e119]: Team Overzicht
+                  - paragraph [ref=e120]: Bekijk je team leden en statistieken
+              - button [ref=e121] [cursor=pointer]:
+                - img [ref=e123] [cursor=pointer]
+            - generic [ref=e126]:
+              - generic [ref=e127]:
+                - img [ref=e130]
+                - generic [ref=e133]:
+                  - paragraph [ref=e134]: Agenda
+                  - paragraph [ref=e135]: Bekijk geplande evenementen en deadlines
+              - button [ref=e136] [cursor=pointer]:
+                - img [ref=e138] [cursor=pointer]
+            - generic [ref=e141]:
+              - generic [ref=e142]:
+                - img [ref=e145]
+                - generic [ref=e148]:
+                  - paragraph [ref=e149]: Instellingen
+                  - paragraph [ref=e150]: Beheer je profiel en voorkeuren
+              - button [ref=e151] [cursor=pointer]:
+                - img [ref=e153] [cursor=pointer]
+        - generic [ref=e156]:
+          - generic [ref=e158]:
+            - generic [ref=e159]:
+              - heading "Team Leden" [level=4] [ref=e160]:
+                - img [ref=e161]
+                - text: Team Leden
+              - generic [ref=e167]: 0 leden
+            - generic [ref=e169]:
+              - paragraph [ref=e170]: Nog geen teamleden gevonden
+              - button "Team beheren" [ref=e171] [cursor=pointer]:
+                - generic [ref=e173] [cursor=pointer]: Team beheren
+          - generic [ref=e175]:
+            - generic [ref=e176]:
+              - heading "Recente Activiteit" [level=4] [ref=e177]:
+                - img [ref=e178]
+                - text: Recente Activiteit
+              - button [ref=e181] [cursor=pointer]:
+                - img [ref=e183] [cursor=pointer]
+            - paragraph [ref=e187]: Nog geen recente activiteiten
+  - generic [ref=e189]:
+    - generic [ref=e190]: TestUser
+    - generic [ref=e191]: A
+    - button "Account" [ref=e192] [cursor=pointer]
+    - button "Uitloggen" [ref=e193] [cursor=pointer]
+```
